@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magic Forest Treasure Hunter</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap');
+
+:root {
+  --green:#174b35;
+  --green2:#286d4b;
+  --gold:#e9bd58;
+  --cream:#fff9e9;
+  --ink:#293c30;
+}
+{ box-sizing:border-box; }
+
+body {
+  margin:0;
+  min-height:100vh;
+  padding:18px;
+  font-family:'Kanit',sans-serif;
+  color:white;
+  background:
+    radial-gradient(ellipse at top,#397b51 0%,transparent 55%),
+    linear-gradient(145deg,#071e19,#103e2b 60%,#071e19);
+}
+button { font:inherit; cursor:pointer; }
+button:disabled { opacity:.45; cursor:not-allowed; }
+.hidden { display:none!important; }
+#app {
+  max-width:850px;
+  margin:auto;
+  background:var(--cream);
+  color:var(--ink);
+  border-radius:24px;
+  overflow:hidden;
+  box-shadow:0 18px 60px #0008;
+}
+header {
+  padding:16px 20px;
+  background:#123b2a;
+  color:white;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.brand { font-weight:700; letter-spacing:.4px; }
+.small { font-size:12px; opacity:.8; }
+main { padding:22px; }
+h1,h2,h3,p { margin-top:0; }
+h1 { color:var(--green); }
+button.primary {
+  width:100%;
+  padding:14px;
+  background:var(--green2);
+  color:white;
+  border:0;
+  border-radius:13px;
+  font-weight:600;
+}
+button.secondary {
+  background:#e9efdf;
+  color:var(--green);
+  border:1px solid #d1dfcc;
+  border-radius:11px;
+  padding:10px 14px;
+}
+button.gold {
+  background:var(--gold);
+  color:#503b12;
+  border:0;
+  border-radius:12px;
+  padding:12px 18px;
+  font-weight:600;
+}
+button:hover:not(:disabled) { filter:brightness(1.05); transform:translateY(-1px); }
+.hero {
+  text-align:center;
+  padding:26px 10px;
+  background:linear-gradient(140deg,#dcebd4,#fff0c8);
+  border-radius:18px;
+}
+.hero-icon { font-size:85px; }
+.hero h1 { font-size:30px; margin:8px 0; }
+.muted { color:#718075; }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.card {
+  background:white;
+  border:1px solid #e1e8d9;
+  border-radius:15px;
+  padding:14px;
+}
+.zone {
+  text-align:left;
+  border:2px solid #dce6d8;
+  border-radius:15px;
+  padding:13px;
+  background:white;
+  color:var(--ink);
+}
+.zone .emoji { font-size:36px; }
+.zone.locked { opacity:.55; }
+.zone.selected { border-color:#c89b39; background:#fff6db; }
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  margin-bottom:14px;
+}
+.stat {
+  background:#e8efdf;
+  border-radius:12px;
+  padding:10px 4px;
+  text-align:center;
+  font-weight:600;
+  font-size:14px;
+}
+.progress {
+  height:9px;
+  background:#dce6d7;
+  border-radius:20px;
+  overflow:hidden;
+  margin:12px 0;
+}
+.bar {
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,#39975d,#e5bd53);
+  transition:.4s;
+}
+.scene {
+  background:linear-gradient(145deg,#dcefd8,#f7e9bd);
+  border-radius:17px;
+  padding:20px;
+  text-align:center;
+  margin:15px 0;
+}
+.scene-icon { font-size:65px; }
+.dialogue {
+  background:#f0f3e9;
+  border-left:4px solid #579267;
+  border-radius:8px;
+  padding:14px;
+  margin:14px 0;
+  line-height:1.7;
+}
+.question {
+  font-size:19px;
+  font-weight:600;
+  margin:18px 0 12px;
+}
+.answers {
+  display:grid;
+  gap:9px;
+}
+.answer {
+  width:100%;
+  text-align:left;
+  padding:13px;
+  border-radius:11px;
+  border:2px solid #dce6d7;
+  background:white;
+  color:#293c30;
+}
+.answer:hover { background:#edf5e9; border-color:#7da886; }
+.answer.correct { background:#dff3df; border-color:#4b9d60; }
+.answer.wrong { background:#fbe5e1; border-color:#cb7770; }
+.message {
+  min-height:28px;
+  margin:12px 0;
+  font-weight:600;
+  text-align:center;
+}
+.actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+.actions button { flex:1; }
+.badge {
+  display:inline-block;
+  padding:5px 10px;
+  border-radius:20px;
+  background:#e9efdf;
+  color:#376348;
+  font-size:12px;
+}
+.reward {
+  text-align:center;
+  padding:20px;
+  background:linear-gradient(145deg,#fff1bf,#f4d57f);
+  border:2px solid #dfb54e;
+  border-radius:18px;
+}
+.reward-icon { font-size:75px; }
+.big-score { font-size:42px; font-weight:700; color:#815a14; }
+.quest {
+  background:white;
+  border:1px solid #e1e8d9;
+  border-radius:12px;
+  padding:12px;
+  margin:8px 0;
+}
+footer {
+  text-align:center;
+  padding:14px;
+  color:#8a958a;
+  font-size:12px;
+}
+#toast {
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#123b2a;
+  color:white;
+  padding:12px 20px;
+  border-radius:30px;
+  box-shadow:0 5px 20px #0005;
+  display:none;
+  z-index:5;
+}
+@media(max-width:520px) {
+  body { padding:8px; }
+  main { padding:15px; }
+  .grid { grid-template-columns:1fr; }
+  .stats { grid-template-columns:repeat(2,1fr); }
+  .hero h1 { font-size:24px; }
+}
+</style>
+</head>
+
+<body>
+<div id="app">
+<header>
+  <div>
+    <div class="brand">🌲 MAGIC FOREST</div>
+    <div class="small">TREASURE HUNTER • GRAND ADVENTURE</div>
+  </div>
+  <button class="secondary" onclick="saveGame()">💾 บันทึก</button>
+</header>
+
+<main>
+
+<!-- หน้าแรก -->
+<section id="home">
+  <div class="hero">
+    <div class="hero-icon">🧭🌳✨</div>
+    <h1>Magic Forest<br>Treasure Hunter</h1>
+    <p class="muted">The Grand Adventure</p>
+    <p>ตำนานแห่งคริสตัลทั้งห้ากำลังรอผู้กล้าที่จะค้นพบ</p>
+    <button class="primary" onclick="newGame()">⚔️ เริ่มการผจญภัย</button>
+    <button class="secondary" style="width:100%;margin-top:9px"
+      id="continueBtn" onclick="continueGame()">📖 เล่นต่อจากเดิม</button>
+  </div>
+  <div class="grid" style="margin-top:14px">
+    <div class="card">🗺️ <b>5 เขตผจญภัย</b><br><span class="muted small">สำรวจโลกมหัศจรรย์</span></div>
+    <div class="card">💎 <b>สมบัติล้ำค่า</b><br><span class="muted small">สะสมคริสตัลและเหรียญ</span></div>
+    <div class="card">🧩 <b>ปริศนาความรู้</b><br><span class="muted small">ความรู้รอบตัวหลายหมวด</span></div>
+    <div class="card">🏆 <b>รางวัลนักสำรวจ</b><br><span class="muted small">พิชิตตำนานแห่งป่า</span></div>
+  </div>
+</section>
+
+<!-- แผนที่ -->
+<section id="map" class="hidden">
+  <h2>🗺️ แผนที่โลกมหัศจรรย์</h2>
+  <p class="muted">เลือกพื้นที่ที่ปลดล็อกแล้วเพื่อออกสำรวจ</p>
+  <div class="stats">
+    <div class="stat">❤️ <span id="mapHealth">3</span></div>
+    <div class="stat">🪙 <span id="mapCoins">0</span></div>
+    <div class="stat">💎 <span id="mapGems">0</span></div>
+    <div class="stat">⭐ <span id="mapXP">0</span></div>
+  </div>
+  <div class="progress"><div class="bar" id="mapBar"></div></div>
+  <div class="grid" id="zones"></div>
+  <div class="actions">
+    <button class="secondary" onclick="showQuests()">📜 ภารกิจ</button>
+    <button class="secondary" onclick="showInventory()">🎒 กระเป๋า</button>
+    <button class="secondary" onclick="showShop()">🏪 ร้านค้า</button>
+  </div>
+</section>
+
+<!-- เนื้อเรื่องและคำถาม -->
+<section id="adventure" class="hidden">
+  <div class="stats">
+    <div class="stat">❤️ <span id="health">3</span></div>
+    <div class="stat">🪙 <span id="coins">0</span></div>
+    <div class="stat">💎 <span id="gems">0</span></div>
+    <div class="stat">⭐ <span id="xp">0</span></div>
+  </div>
+  <div class="progress"><div class="bar" id="levelBar"></div></div>
+  <span class="badge" id="stageLabel">ภารกิจที่ 1</span>
+  <div class="scene">
+    <div class="scene-icon" id="sceneIcon">🌲</div>
+    <h2 id="sceneTitle">ป่าลึกลับ</h2>
+    <p id="sceneDescription"></p>
+  </div>
+  <div class="dialogue" id="story"></div>
+  <div class="question" id="question"></div>
+  <div class="answers" id="answers"></div>
+  <div class="message" id="message"></div>
+  <div class="actions">
+    <button class="secondary" id="hintBtn" onclick="useHint()">💡 คำใบ้</button>
+    <button class="secondary" id="shieldBtn" onclick="useShield()">🛡️ เกราะ</button>
+    <button class="secondary" onclick="showMap()">🗺️ แผนที่</button>
+  </div>
+</section>
+
+<!-- หน้าผลรางวัล -->
+<section id="rewardScreen" class="hidden">
+  <div class="reward">
+    <div class="reward-icon" id="rewardIcon">🏆</div>
+    <h1 id="rewardTitle">ภารกิจสำเร็จ!</h1>
+    <p id="rewardText"></p>
+    <h2 id="rewardItem"></h2>
+    <p id="rewardPoints"></p>
+  </div>
+  <button class="primary" style="margin-top:14px" onclick="showMap()">🗺️ กลับสู่แผนที่</button>
+</section>
+
+<!-- ภารกิจ -->
+<section id="quests" class="hidden">
+  <h2>📜 บันทึกภารกิจ</h2>
+  <div id="questList"></div>
+  <button class="primary" onclick="showMap()">กลับแผนที่</button>
+</section>
+
+<!-- กระเป๋า -->
+<section id="inventory" class="hidden">
+  <h2>🎒 กระเป๋านักสำรวจ</h2>
+  <div id="inventoryList"></div>
+  <button class="primary" onclick="showMap()">กลับแผนที่</button>
+</section>
+
+<!-- ร้านค้า -->
+<section id="shop" class="hidden">
+  <h2>🏪 ร้านค้าพ่อค้าพเนจร</h2>
+  <p class="muted">ใช้เหรียญเพื่อซื้ออุปกรณ์ช่วยเหลือ</p>
+  <div class="quest">
+    <b>❤️ ยาฟื้นฟูหัวใจ</b>
+    <p>เพิ่มหัวใจ 1 ดวง (สูงสุด 5)</p>
+    <button class="gold" onclick="buy('potion')">ซื้อ 20 เหรียญ</button>
+  </div>
+  <div class="quest">
+    <b>💡 ม้วนคัมภีร์คำใบ้</b>
+    <p>รับคำใบ้เพิ่มเติม 1 ครั้ง</p>
+    <button class="gold" onclick="buy('hint')">ซื้อ 15 เหรียญ</button>
+  </div>
+  <div class="quest">
+    <b>🛡️ โล่ป้องกัน</b>
+    <p>ป้องกันการตอบผิด 1 ครั้ง</p>
+    <button class="gold" onclick="buy('shield')">ซื้อ 25 เหรียญ</button>
+  </div>
+  <button class="primary" onclick="showMap()">กลับแผนที่</button>
+</section>
+
+<!-- ตอนจบ -->
+<section id="ending" class="hidden">
+  <div class="reward">
+    <div class="reward-icon">👑🏆✨</div>
+    <h1>ตำนานบทใหม่ได้เริ่มต้นแล้ว!</h1>
+    <p>คุณรวบรวมคริสตัลทั้งห้าและกลายเป็นผู้พิทักษ์แห่งป่ามหัศจรรย์</p>
+    <div class="big-score" id="endXP">0 XP</div>
+    <div class="stats">
+      <div class="stat">🪙 <span id="endCoins">0</span></div>
+      <div class="stat">💎 <span id="endGems">0</span></div>
+      <div class="stat">🗺️ 5/5</div>
+      <div class="stat">🏆 สำเร็จ</div>
+    </div>
+    <h2>🌟 ผู้พิทักษ์คริสตัล 🌟</h2>
+    <p>ขอบคุณที่ร่วมเดินทางใน Magic Forest</p>
+  </div>
+  <button class="primary" style="margin-top:14px" onclick="newGame()">🔄 เริ่มการผจญภัยครั้งใหม่</button>
+  <button class="secondary" style="width:100%;margin-top:8px" onclick="showInventory()">🎒 ดูสมบัติที่สะสม</button>
+</section>
+
+<!-- แพ้ -->
+<section id="gameOver" class="hidden">
+  <div class="reward">
+    <div class="reward-icon">🌙</div>
+    <h1>การเดินทางหยุดพักชั่วคราว</h1>
+    <p>หัวใจของคุณหมดแล้ว แต่ความพยายามไม่ได้สูญเปล่า</p>
+    <p>ความคืบหน้าที่ผ่านไปยังคงถูกบันทึกไว้</p>
+  </div>
+  <button class="primary" onclick="recover()">❤️ ฟื้นฟูและเดินทางต่อ</button>
+  <button class="secondary" style="width:100%;margin-top:8px" onclick="showMap()">กลับแผนที่</button>
+</section>
+
+</main>
+<footer>MAGIC FOREST TREASURE HUNTER • THE GRAND ADVENTURE</footer>
+</div>
+<div id="toast"></div>
+
+<script>
+const areas = [
+ {name:"ป่าแห่งแสงแรก",icon:"🌳",desc:"จุดเริ่มต้นของตำนาน",crystal:"💚",story:"ผู้พิทักษ์เอลฟ์: ยินดีต้อนรับนักเดินทาง! คริสตัลแห่งป่าถูกซ่อนอยู่ในดินแดนทั้งห้า จงใช้สติปัญญาค้นหามัน"},
+ {name:"หุบเขาสายน้ำ",icon:"🏞️",desc:"แม่น้ำและน้ำตกมหัศจรรย์",crystal:"💙",story:"ผู้พิทักษ์สายน้ำ: สายน้ำจะเปิดทางให้ผู้ที่เข้าใจธรรมชาติเท่านั้น"},
+ {name:"ถ้ำคริสตัล",icon:"💎",desc:"ถ้ำที่เต็มไปด้วยอัญมณี",crystal:"💜",story:"นักปราชญ์แห่งถ้ำ: แสงสว่างและความรู้จะนำทางเจ้า"},
+ {name:"ภูเขาแห่งดวงดาว",icon:"⛰️",desc:"ยอดเขาสูงเสียดฟ้า",crystal:"❤️",story:"ผู้เฝ้าประตู: มีเพียงนักเดินทางที่มีความกล้าหาญและความรู้เท่านั้นที่จะผ่านไปได้"},
+ {name:"ปราสาทโบราณ",icon:"🏰",desc:"สถานที่ซ่อนความลับสุดท้าย",crystal:"🌟",story:"ราชาผู้พิทักษ์: เจ้าคือผู้ที่เดินทางมาไกล จงพิสูจน์ตนเองเป็นครั้งสุดท้าย"}
+];
+
+const bank = [
+ {q:"ดาวเคราะห์ดวงใดอยู่ใกล้ดวงอาทิตย์มากที่สุด?",a:["ดาวศุกร์","ดาวพุธ","โลก","ดาวอังคาร"],c:1,h:"เป็นดาวเคราะห์ลำดับที่หนึ่ง"},
+ {q:"พืชใช้แก๊สใดในการสังเคราะห์ด้วยแสง?",a:["ออกซิเจน","ไนโตรเจน","คาร์บอนไดออกไซด์","ไฮโดรเจน"],c:2,h:"เป็นแก๊สที่มนุษย์ปล่อยออกมาเมื่อหายใจ"},
+ {q:"สัตว์ชนิดใดเป็นสัตว์เลี้ยงลูกด้วยนม?",a:["ฉลาม","โลมา","ปลาทอง","เต่า"],c:1,h:"เป็นสัตว์ทะเลที่หายใจด้วยปอด"},
+ {q:"12 × 8 มีค่าเท่าใด?",a:["86","92","96","108"],c:2,h:"สิบสองคูณแปด"},
+ {q:"เมืองหลวงของประเทศญี่ปุ่นคือเมืองใด?",a:["ปักกิ่ง","โซล","โตเกียว","กรุงเทพฯ"],c:2,h:"เป็นเมืองที่มีหอคอยโตเกียว"},
+ {q:"น้ำบริสุทธิ์มีสูตรเคมีอย่างไร?",a:["CO₂","H₂O","O₂","NaCl"],c:1,h:"ประกอบด้วยไฮโดรเจน 2 อะตอมและออกซิเจน 1 อะตอม"},
+ {q:"ข้อใดเป็นจำนวนเฉพาะ?",a:["9","15","17","21"],c:2,h:"มีตัวหารบวกเพียง 1 และตัวมันเอง"},
+ {q:"อวัยวะใดทำหน้าที่สูบฉีดเลือด?",a:["ปอด","หัวใจ","ตับ","ไต"],c:1,h:"เป็นอวัยวะที่เต้นอยู่ในทรวงอก"},
+ {q:"ทวีปใดมีขนาดใหญ่ที่สุด?",a:["ยุโรป","แอฟริกา","เอเชีย","ออสเตรเลีย"],c:2,h:"เป็นที่ตั้งของประเทศไทย"},
+ {q:"เสียงเดินทางผ่านสิ่งใดได้?",a:["สุญญากาศเท่านั้น","ตัวกลาง","แสงเท่านั้น","ไม่มีตัวกลาง"],c:1,h:"เสียงต้องอาศัยตัวกลาง"},
+ {q:"1 กิโลเมตรเท่ากับกี่เมตร?",a:["10","100","1,000","10,000"],c:2,h:"หนึ่งพันเมตร"},
+ {q:"ผู้แต่งเรื่องพระอภัยมณีคือใคร?",a:["สุนทรภู่","รัชกาลที่ 5","ศรีปราชญ์","ขุนช้าง"],c:0,h:"เป็นกวีเอกของไทย"},
+ {q:"หน่วยวัดกระแสไฟฟ้าคืออะไร?",a:["โวลต์","แอมแปร์","วัตต์","โอห์ม"],c:1,h:"ตั้งชื่อตามนักวิทยาศาสตร์ Ampere"},
+ {q:"ข้อใดเป็นพลังงานหมุนเวียน?",a:["ถ่านหิน","น้ำมัน","ก๊าซธรรมชาติ","พลังงานแสงอาทิตย์"],c:3,h:"ได้จากแสงของดวงอาทิตย์"},
+ {q:"ผลรวมมุมภายในของสามเหลี่ยมเท่ากับกี่องศา?",a:["90","180","270","360"],c:1,h:"สองมุมฉาก"},
+ {q:"ประเทศใดมีหอไอเฟล?",a:["อิตาลี","ฝรั่งเศส","เยอรมนี","สเปน"],c:1,h:"ตั้งอยู่ในกรุงปารีส"},
+ {q:"ส่วนใดของพืชทำหน้าที่ดูดน้ำ?",a:["ดอก","ใบ","ราก","ผล"],c:2,h:"อยู่ใต้ดินเป็นส่วนใหญ่"},
+ {q:"ถ้า 5² มีค่าเท่าใด?",a:["10","15","20","25"],c:3,h:"5 คูณ 5"},
+ {q:"สัตว์ชนิดใดเป็นสัตว์ครึ่งบกครึ่งน้ำ?",a:["กบ","นกอินทรี","แมว","งู"],c:0,h:"สามารถอาศัยได้ทั้งในน้ำและบนบก"},
+ {q:"โลกหมุนรอบตัวเองใช้เวลาประมาณเท่าใด?",a:["12 ชั่วโมง","24 ชั่วโมง","30 วัน","365 วัน"],c:1,h:"หนึ่งวัน"}
+];
+
+const $ = id => document.getElementById(id);
+let state = {};
+let currentQuestion = null;
+let answered = false;
+let questionPool = [];
+let usedQuestions = new Set();
+
+function defaults() {
+ return {
+  zone:0, stage:0, health:3, coins:0, gems:0, xp:0,
+  unlocked:0, completed:[], items:[],
+  hintStock:2, shieldStock:1,
+  quests:{correct:0,treasure:0,areas:0}
+ };
+}
+function saveGame() {
+ if(!state || !state.completed) return;
+ localStorage.setItem("magicForestSave",JSON.stringify(state));
+ toast("บันทึกการผจญภัยแล้ว 💾");
+}
+function loadGame() {
+ try {
+  const s=JSON.parse(localStorage.getItem("magicForestSave"));
+  return s && Array.isArray(s.completed) ? {...defaults(),...s} : null;
+ } catch(e) { return null; }
+}
+function toast(msg) {
+ const t=$("toast");
+ t.textContent=msg;t.style.display="block";
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>t.style.display="none",2200);
+}
+function show(id) {
+ ["home","map","adventure","rewardScreen","quests","inventory","shop","ending","gameOver"]
+ .forEach(x=>$(x).classList.add("hidden"));
+ $(id).classList.remove("hidden");
+}
+function newGame() {
+ state=defaults();
+ questionPool=[];
+ usedQuestions.clear();
+ saveGame();
+ showMap();
+}
+function continueGame() {
+ const saved=loadGame();
+ if(!saved) {toast("ยังไม่มีข้อมูลเกมที่บันทึกไว้");return;}
+ state=saved;
+ showMap();
+}
+function showMap() {
+ updateMap();
+ show("map");
+ saveGame();
+}
+function updateMap() {
+ $("mapHealth").textContent=state.health;
+ $("mapCoins").textContent=state.coins;
+ $("mapGems").textContent=state.gems;
+ $("mapXP").textContent=state.xp;
+ $("mapBar").style.width=(state.completed.length/5*100)+"%";
+ $("zones").innerHTML="";
+ areas.forEach((a,i)=>{
+  const unlocked=i<=state.unlocked;
+  const done=state.completed.includes(i);
+  const b=document.createElement("button");
+  b.className="zone "+(unlocked?"":"locked");
+  b.innerHTML=`<div class="emoji">${unlocked?a.icon:"🔒"}</div>
+  <b>${i+1}. ${a.name}</b>
+  <div class="small muted">${a.desc}</div>
+  <div>${done?"✅ สำเร็จ":unlocked?"🟢 พร้อมสำรวจ":"🔒 ยังไม่ปลดล็อก"}</div>`;
+  b.disabled=!unlocked;
+  b.onclick=()=>enterZone(i);
+  $("zones").appendChild(b);
+ });
+}
+function enterZone(i) {
+ state.zone=i;
+ state.stage=0;
+ startQuestion();
+}
+function getQuestion() {
+ if(questionPool.length===0) {
+  questionPool=bank.map((q,i)=>i);
+  for(let i=questionPool.length-1;i>0;i--) {
+   const j=Math.floor(Math.random()*(i+1));
+   [questionPool[i],questionPool[j]]=[questionPool[j],questionPool[i]];
+  }
+ }
+ let idx=questionPool.pop();
+ usedQuestions.add(idx);
+ return bank[idx];
+}
+function startQuestion() {
+ const a=areas[state.zone];
+ currentQuestion=getQuestion();
+ answered=false;
+ show("adventure");
+ $("health").textContent=state.health;
+ $("coins").textContent=state.coins;
+ $("gems").textContent=state.gems;
+ $("xp").textContent=state.xp;
+ $("levelBar").style.width=(state.completed.length/5*100)+"%";
+ $("stageLabel").textContent="เขตที่ "+(state.zone+1)+" • ภารกิจที่ "+(state.stage+1)+"/3";
+ $("sceneIcon").textContent=a.icon;
+ $("sceneTitle").textContent=a.name;
+ $("sceneDescription").textContent=a.desc;
+ $("story").textContent=a.story;
+ $("question").textContent="🧩 "+currentQuestion.q;
+ $("message").textContent="";
+ $("hintBtn").disabled=state.hintStock<=0;
+ $("shieldBtn").disabled=state.shieldStock<=0;
+ $("answers").innerHTML="";
+ currentQuestion.a.forEach((answer,i)=>{
+  const b=document.createElement("button");
+  b.className="answer";
+  b.textContent=String.fromCharCode(65+i)+". "+answer;
+  b.onclick=()=>chooseAnswer(i,b);
+  $("answers").appendChild(b);
+ });
+}
+function chooseAnswer(i,button) {
+ if(answered)return;
+ const buttons=[...document.querySelectorAll(".answer")];
+ if(i===currentQuestion.c) {
+  answered=true;
+  buttons.forEach((b,j)=>{
+   b.disabled=true;
+   if(j===currentQuestion.c)b.classList.add("correct");
+  });
+  const bonus=10+Math.floor(Math.random()*11);
+  state.coins+=bonus;
+  state.xp+=50;
+  state.quests.correct++;
+  $("message").textContent="✨ ถูกต้อง! ได้ "+bonus+" เหรียญ และ 50 XP";
+  $("message").style.color="#287b43";
+  saveGame();
+  setTimeout(nextStage,1100);
+ } else {
+  button.classList.add("wrong");
+  button.disabled=true;
+  if(state.shieldStock>0) {
+   state.shieldStock--;
+   $("message").textContent="🛡️ โล่ป้องกันช่วยไว้! ลองคำตอบอื่น";
+  } else {
+   state.health--;
+   $("health").textContent=state.health;
+   $("message").textContent="❌ ยังไม่ถูกต้อง เสียหัวใจ 1 ดวง";
+  }
+  if(state.health<=0) {
+   buttons.forEach(b=>b.disabled=true);
+   setTimeout(()=>{show("gameOver");saveGame();},700);
+  }
+  saveGame();
+ }
+}
+function nextStage() {
+ state.stage++;
+ if(state.stage<3) {
+  if(state.stage===2) toast("ใกล้พบสมบัติประจำเขตแล้ว!");
+  startQuestion();
+ } else completeZone();
+}
+function completeZone() {
+ const z=state.zone;
+ if(!state.completed.includes(z)) {
+  state.completed.push(z);
+  state.gems++;
+  state.coins+=30;
+  state.xp+=150;
+  state.quests.treasure++;
+  state.quests.areas++;
+ }
+ state.unlocked=Math.min(4,Math.max(state.unlocked,z+1));
+ if(state.completed.length===5) {
+  saveGame();
+  $("endXP").textContent=state.xp+" XP";
+  $("endCoins").textContent=state.coins;
+  $("endGems").textContent=state.gems;
+  show("ending");
+  return;
+ }
+ $("rewardIcon").textContent=areas[z].crystal;
+ $("rewardTitle").textContent="พิชิตพื้นที่สำเร็จ!";
+ $("rewardText").textContent="คุณผ่าน "+areas[z].name+" และค้นพบคริสตัลประจำเขต";
+ $("rewardItem").textContent="💎 ได้รับคริสตัล 1 ชิ้น";
+ $("rewardPoints").textContent="🪙 +30 เหรียญ  |  ⭐ +150 XP";
+ show("rewardScreen");
+ saveGame();
+}
+function useHint() {
+ if(answered)return;
+ if(state.hintStock<=0) {toast("ไม่มีคำใบ้เหลือแล้ว");return;}
+ state.hintStock--;
+ $("hintBtn").disabled=true;
+ $("message").textContent="💡 คำใบ้: "+currentQuestion.h;
+ saveGame();
+}
+function useShield() {
+ if(answered)return;
+ if(state.shieldStock<=0) {toast("ไม่มีโล่เหลือแล้ว");return;}
+ state.shieldStock--;
+ $("shieldBtn").disabled=true;
+ $("message").textContent="🛡️ เปิดใช้งานโล่แล้ว ป้องกันคำตอบผิดได้หนึ่งครั้ง";
+ saveGame();
+}
+function recover() {
+ state.health=3;
+ state.shieldStock=Math.max(state.shieldStock,1);
+ saveGame();
+ showMap();
+}
+function showQuests() {
+ $("questList").innerHTML=`
+ <div class="quest">🧩 ตอบคำถามถูก 10 ข้อ <b>${state.quests.correct}/10</b></div>
+ <div class="quest">💎 ค้นพบสมบัติ 5 เขต <b>${state.quests.treasure}/5</b></div>
+ <div class="quest">🗺️ สำรวจพื้นที่ครบ 5 เขต <b>${state.quests.areas}/5</b></div>
+ <div class="quest">⭐ คะแนนประสบการณ์ <b>${state.xp} XP</b></div>`;
+ show("quests");
+}
+function showInventory() {
+ $("inventoryList").innerHTML=`
+ <div class="quest">💎 คริสตัล: <b>${state.gems}</b></div>
+ <div class="quest">🪙 เหรียญทอง: <b>${state.coins}</b></div>
+ <div class="quest">💡 คำใบ้: <b>${state.hintStock}</b></div>
+ <div class="quest">🛡️ โล่ป้องกัน: <b>${state.shieldStock}</b></div>
+ <div class="quest">❤️ หัวใจ: <b>${state.health}</b></div>
+ <div class="quest">⭐ ประสบการณ์: <b>${state.xp} XP</b></div>`;
+ show("inventory");
+}
+function showShop() { show("shop"); }
+function buy(item) {
+ const prices={potion:20,hint:15,shield:25};
+ if(state.coins<prices[item]) {toast("เหรียญไม่เพียงพอ!");return;}
+ if(item==="potion" && state.health>=5) {toast("หัวใจเต็มแล้ว");return;}
+ state.coins-=prices[item];
+ if(item==="potion")state.health++;
+ if(item==="hint")state.hintStock++;
+ if(item==="shield")state.shieldStock++;
+ saveGame();
+ toast("ซื้อสินค้าเรียบร้อย!");
+}
+function init() {
+ $("continueBtn").disabled=!loadGame();
+}
+init();
+</script>
+</body>
+</html>
